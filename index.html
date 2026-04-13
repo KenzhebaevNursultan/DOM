@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Домашнее задание — DOM</title>
+    <style>
+      :root {
+        --bg: #f6efe6;
+        --surface: rgba(255, 251, 245, 0.96);
+        --surface-strong: #fffdf9;
+        --text: #1f1a17;
+        --muted: #625850;
+        --accent: #b55e3c;
+        --accent-dark: #7d3b24;
+        --line: rgba(70, 47, 32, 0.12);
+        --shadow: 0 18px 42px rgba(69, 45, 27, 0.12);
+        --radius: 22px;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        --sans: "Trebuchet MS", "Segoe UI", sans-serif;
+      }
+
+      body {
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        min-height: 100vh;
+        padding: 48px 20px 80px;
+        line-height: 1.7;
+      }
+
+      .page {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+
+      header {
+        margin-bottom: 48px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 28px;
+      }
+
+      .label {
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        font-size: clamp(26px, 5vw, 40px);
+        font-weight: 800;
+        color: var(--text);
+        margin: 0 0 10px;
+        line-height: 1.2;
+      }
+
+      .subtitle {
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .subtitle span {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .topic-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+      }
+
+      .chip {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 100px;
+        padding: 4px 14px;
+        font-size: 12px;
+        color: var(--muted);
+        font-family: var(--mono);
+      }
+
+      .tasks {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .card {
+        background: var(--surface);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        border: 1px solid var(--line);
+        padding: 28px 32px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--accent);
+        border-radius: 4px 0 0 4px;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+
+      .card:hover::before {
+        opacity: 1;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 14px;
+      }
+
+      .number {
+        min-width: 38px;
+        height: 38px;
+        background: var(--accent);
+        color: white;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 15px;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .card-meta {
+        flex: 1;
+      }
+
+      .task-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--text);
+        margin: 0 0 2px;
+        line-height: 1.3;
+      }
+
+      .tag {
+        font-size: 11px;
+        font-family: var(--mono);
+        color: var(--accent);
+        background: rgba(181, 94, 60, 0.09);
+        padding: 2px 8px;
+        border-radius: 6px;
+        display: inline-block;
+        margin-top: 4px;
+      }
+
+      .task-body {
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.75;
+        padding-left: 54px;
+      }
+
+      .task-body p {
+        margin: 0 0 10px;
+      }
+
+      .task-body p:last-child {
+        margin: 0;
+      }
+
+      .hint {
+        margin-top: 14px;
+        padding: 12px 16px;
+        background: rgba(181, 94, 60, 0.06);
+        border-left: 3px solid var(--accent);
+        border-radius: 0 10px 10px 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .hint strong {
+        color: var(--accent-dark);
+      }
+
+      code {
+        font-family: var(--mono);
+        font-size: 13px;
+        background: rgba(70, 47, 32, 0.08);
+        padding: 1px 6px;
+        border-radius: 5px;
+        color: var(--accent-dark);
+      }
+
+      .difficulty {
+        display: flex;
+        gap: 4px;
+        margin-top: 6px;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--line);
+      }
+
+      .dot.filled {
+        background: var(--accent);
+      }
+
+      footer {
+        margin-top: 56px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        border-top: 1px solid var(--line);
+        padding-top: 28px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <div class="label">JavaScript — Урок 1</div>
+        <h1>Домашнее задание<br />по работе с DOM</h1>
+        <p class="subtitle">
+          <span>10 заданий</span> &nbsp;·&nbsp; Выполнить до следующего урока
+          &nbsp;·&nbsp; Каждое задание — отдельный файл
+        </p>
+        <div class="topic-chips">
+          <span class="chip">querySelector</span>
+          <span class="chip">querySelectorAll</span>
+          <span class="chip">innerText / innerHTML</span>
+          <span class="chip">style</span>
+          <span class="chip">classList</span>
+          <span class="chip">onclick</span>
+          <span class="chip">createElement</span>
+          <span class="chip">append</span>
+        </div>
+      </header>
+
+      <div class="tasks">
+
+        <!-- 1 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="number">1</div>
+            <div class="card-meta">
+              <div class="task-title">Найди и покажи элемент</div>
+              <span class="tag">querySelector</span>
+              <div class="difficulty">
+                <div class="dot filled"></div><div class="dot"></div><div class="dot"></div>
+              </div>
+            </div>
+          </div>
+          <div class="task-body">
+            <p>Создай HTML-страницу с заголовком <code>&lt;h1&gt;</code>, параграфом <code>&lt;p&gt;</code> и кнопкой <code>&lt;button&gt;</code>.</p>
+            <p>Найди каждый из этих элементов через JavaScript тремя разными способами — по тегу, по классу и по id — и выведи их в <code>console.log</code>.</p>
+            <div class="hint"><strong>Подсказка:</strong> для поиска по тегу используй название тега без символов, для класса — точку, для id — решётку.</div>
+          </div>
+        </div>
+
+        <!-- 2 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="number">2</div>
+            <div class="card-meta">
+              <div class="task-title">Измени заголовок страницы</div>
+              <span class="tag">document.title · innerText</span>
+              <div class="difficulty">
+                <div class="dot filled"></div><div class="dot"></div><div class="dot"></div>
+              </div>
+            </div>
+          </div>
+          <div class="task-body">
+            <p>Сделай страницу с любым <code>&lt;h1&gt;</code>. При нажатии на кнопку — измени сразу два текста: <code>document.title</code> (то, что отображается на вкладке браузера) и текст внутри <code>&lt;h1&gt;</code> на странице.</p>
+            <div class="hint"><strong>Подсказка:</strong> у <code>document</code> есть свойство <code>.title</code>, а у найденного элемента — свойство <code>.innerText</code>.</div>
+          </div>
+        </div>
+
+        <!-- 3 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="number">3</div>
+            <div class="card-meta">
+              <div class="task-title">Кнопка-переключатель цвета</div>
+              <span class="tag">style · onclick</span>
+              <div class="difficulty">
+                <div class="dot filled"></div><div class="dot"></div><div class="dot"></div>
+              </div>
+            </div>
+          </div>
+          <div class="task-body">
+            <p>Создай блок <code>&lt;div&gt;</code> с размерами 200×200px и любым фоновым цветом. При каждом нажатии на кнопку цвет фона должен меняться на другой.</p>
+            <div class="hint"><strong>Подсказка:</strong> используй <code>element.style.backgroundColor</code>. Можно хранить состояние в переменной — какой цвет сейчас активен.</div>
+          </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="number">4</div>
+            <div class="card-meta">
+              <div class="task-title">Лайк с переключением</div>
+              <span class="tag">classList.toggle</span>
+              <div class="difficulty">
+                <div class="dot filled"></div><div class="dot filled"></div><div class="dot"></div>
+              </div>
+            </div>
+          </div>
+          <div class="task-body">
+            <p>Сделай кнопку-сердечко. При первом клике — сердечко становится закрашенным (красным), при повторном — снова пустым. И так бесконечно.</p>
+            <p>Реализуй это только через добавление и удаление CSS-класса, а не через изменение стилей напрямую.</p>
+            <div class="hint"><strong>Подсказка:</strong> один метод умеет сам проверять — есть класс или нет — и переключать его автоматически.</div>
+          </div>
+        </div>
+
+        <!-- 5 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="number">5</div>
+            <div class="card-meta">
+              <div class="task-title">Счётчик кликов</div>
+              <span class="tag">innerText · onclick · переменная</span>
+              <div class="difficulty">
+                <div class="dot filled"></div><div class="dot filled"></div><div class="dot"></div>
+              </div>
+            </div>
+          </div>
+          <div class="task-body">
+            <p>Сделай страницу с числом <code>0</code> и кнопкой «Нажми меня». При каждом клике число должно увеличиваться на 1 и отображаться на экране.</p>
+            <div class="hint"><strong>Подсказка:</strong> заведи переменную для счётчика вне функции. Внутри функции увеличивай её и обновляй <code>.innerText</code> элемента.</div>
+          </div>
+        </div>
+
+        <!-- 6 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="number">6</div>
+            <div class="card-meta">
+              <div class="task-title">Список кнопок — querySelectorAll</div>
+              <span class="tag">querySelectorAll · for · style</span>
+              <div class="difficulty">
+                <div class="dot filled"></div><div class="dot filled"></div><div class="dot"></div>
+              </div>
+            </div>
+          </div>
+          <div class="task-body">
+            <p>Создай 5 кнопок на странице. Через <code>querySelectorAll</code> найди их все сразу и с помощью цикла покрась каждую в разный цвет.</p>
+            <div class="hint"><strong>Подсказка:</strong> <code>querySelectorAll</code> возвращает список, по которому можно пройтись циклом <code>for</code>. Доступ к каждому элементу — по индексу.</div>
+          </div>
+        </div>
+
+        <!-- 7 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="number">7</div>
+            <div class="card-meta">
+              <div class="task-title">Показать / скрыть текст</div>
+              <span class="tag">classList · display</span>
+              <div class="difficulty">
+                <div class="dot filled"></div><div class="dot filled"></div><div class="dot"></div>
+              </div>
+            </div>
+          </div>
+          <div class="task-body">
+            <p>Сделай абзац с длинным текстом и кнопку «Показать». По клику текст появляется, кнопка меняет надпись на «Скрыть». По следующему клику — текст прячется, надпись снова «Показать».</p>
+            <div class="hint"><strong>Подсказка:</strong> можно управлять видимостью через класс с <code>display: none</code>, переключая его через <code>classList.toggle</code>.</div>
+          </div>
+        </div>
+
+        <!-- 8 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="number">8</div>
+            <div class="card-meta">
+              <div class="task-title">Создай список через createElement</div>
+              <span class="tag">createElement · append · innerText</span>
+              <div class="difficulty">
+                <div class="dot filled"></div><div class="dot filled"></div><div class="dot"></div>
+              </div>
+            </div>
+          </div>
+          <div class="task-body">
+            <p>Есть массив из 5 городов. Пройдись по нему и для каждого города создай отдельный <code>&lt;li&gt;</code>-элемент через <code>createElement</code>, впиши название города и добавь в <code>&lt;ul&gt;</code> на странице.</p>
+            <p>Использовать <code>innerHTML</code> запрещено — только <code>createElement</code> и <code>append</code>.</p>
+            <div class="hint"><strong>Подсказка:</strong> сначала создай элемент, потом задай ему текст, потом добавь в родителя. Три шага для каждого города.</div>
+          </div>
+        </div>
+
+        <!-- 9 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="number">9</div>
+            <div class="card-meta">
+              <div class="task-title">Генерация карточек через innerHTML</div>
+              <span class="tag">innerHTML · template literals · map</span>
+              <div class="difficulty">
+                <div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div>
+              </div>
+            </div>
+          </div>
+          <div class="task-body">
+            <p>Есть массив из 4 объектов — каждый содержит имя, должность и город. Отрисуй их в виде карточек на странице, используя шаблонные строки и <code>innerHTML</code>.</p>
+            <p>Каждая карточка должна содержать все три поля и выглядеть одинаково по стилю.</p>
+            <div class="hint"><strong>Подсказка:</strong> используй <code>.map()</code> чтобы превратить массив объектов в массив HTML-строк, затем объедини их через <code>.join("")</code> и присвой <code>innerHTML</code> контейнера.</div>
+          </div>
+        </div>
+
+        <!-- 10 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="number">10</div>
+            <div class="card-meta">
+              <div class="task-title">Счётчик товара — плюс и минус</div>
+              <span class="tag">onclick · innerText · условие</span>
+              <div class="difficulty">
+                <div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div>
+              </div>
+            </div>
+          </div>
+          <div class="task-body">
+            <p>Сделай интерфейс: кнопка «−», число, кнопка «+». При нажатии «+» число увеличивается, при нажатии «−» — уменьшается. Количество не должно опускаться ниже 1 и подниматься выше 10.</p>
+            <p>Бонус: когда количество достигает 1 или 10 — соответствующая кнопка визуально блокируется (меняет цвет или становится прозрачной).</p>
+            <div class="hint"><strong>Подсказка:</strong> проверяй текущее значение перед изменением через <code>if</code>. Для бонуса — меняй класс или стиль кнопки в зависимости от значения.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <footer>
+        Домашнее задание · JavaScript DOM &nbsp;·&nbsp; Удачи
+      </footer>
+    </div>
+  </body>
+</html>
